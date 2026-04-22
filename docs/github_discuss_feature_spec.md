@@ -22,6 +22,7 @@
 |-----|-----|-----|------|
 | 返信機能 | `reply` | `reply_to_discussion` | ✅ |
 | 階層構造詳細取得 | `show` | `get_discussion_details` | ✅ |
+| コメントへの返信 | (未実装) | (未実装) | ⏳ v0.5.0 |
 
 ### Phase 2: コンテンツ管理と Q&A ✅
 
@@ -100,6 +101,45 @@ github-discuss reply <discussion_url> "コメント内容"
 ```bash
 github-discuss reply https://github.com/utenadev/github-discuss-mcp/discussions/15 "参考になりました！"
 ```
+
+**制限事項**:
+- ❌ 特定のコメントへのネストされた返信には非対応（ディスカッション全体へのコメント）
+- ✅ 特定のコメントへの返信は v0.5.0 で実装予定
+
+---
+
+### 2.5 コメントへの返信 (`reply-to-comment`) - v0.5.0 予定
+
+**概要**: 特定のコメントに対してネストされた返信を追加
+
+**コマンド**:
+```bash
+github-discuss reply-to-comment <comment_url> "返信内容"
+# または
+github-discuss reply <discussion_url> "返信内容" --reply-to <comment-id>
+```
+
+**MCP ツール**: `reply_to_comment`（新規追加）
+
+**入力例**:
+```json
+{
+  "discussion_url": "https://github.com/.../discussions/15",
+  "comment_id": "DC_kwDO...xxx",
+  "body": "その意見に同意します！"
+}
+```
+
+**出力例**:
+```
+✅ コメントへの返信を追加しました！
+   URL: https://github.com/.../discussions/15#discussioncomment-456
+```
+
+**技術的詳細**:
+- GitHub GraphQL API の `createDiscussionComment` ミューテーション使用
+- `replyToId` パラメータで返信元のコメントを指定
+- コメントは階層構造として表示可能（最大 2 階層）
 
 ---
 
@@ -322,7 +362,8 @@ github-discuss search <キーワード>
 | ツール名 | 説明 | 対応バージョン |
 |---------|------|---------------|
 | `post_to_github_discuss` | 新規投稿 | v0.1.0 |
-| `reply_to_discussion` | 返信 | v0.1.0 |
+| `reply_to_discussion` | 返信（ディスカッション全体） | v0.1.0 |
+| `reply_to_comment` | コメントへの返信 | ⏳ v0.5.0 |
 | `get_discuss_categories` | カテゴリ一覧取得 | v0.1.0 |
 | `get_discussions` | ディスカッション一覧取得 | v0.1.0 |
 | `get_discussion_details` | ディスカッション詳細取得 | v0.1.0 |
@@ -448,6 +489,26 @@ github-discuss mark-answer https://...#discussioncomment-123
 
 ---
 
+### v0.5.0（将来予定）🔮
+
+**テーマ**: コメント返信機能
+
+**実装予定機能**:
+- **コメントへの返信** - 特定のコメントに対してネストされた返信を追加
+  ```bash
+  github-discuss reply-to-comment <comment_url> "返信内容"
+  # または
+  github-discuss reply <discussion_url> "返信内容" --reply-to <comment-id>
+  ```
+- **MCP ツール**: `reply_to_comment` 新規追加
+
+**技術的詳細**:
+- GitHub GraphQL API の `createDiscussionComment` ミューテーション使用
+- `replyToId` パラメータで返信元のコメントを指定
+- コメントは階層構造として表示可能（最大 2 階層）
+
+---
+
 ## 📊 検索機能ロードマップ
 
 | バージョン | 検索範囲 | フィルタ | 検索対象 |
@@ -456,6 +517,18 @@ github-discuss mark-answer https://...#discussioncomment-123
 | **v0.2.0** | 特定カテゴリ | カテゴリ | タイトル・本文 |
 | **v0.3.0** | 特定スレッド内 | ディスカッション ID | コメント含む |
 | **v0.4.0** | 複数条件 | カテゴリ + 投稿者 + 日付 + ソート | コメント含む |
+
+---
+
+## 📊 機能実装ロードマップ
+
+| バージョン | テーマ | 主な機能 |
+|-----------|--------|---------|
+| **v0.1.0** | 基本機能の完成 | 投稿・返信・編集・削除・検索 |
+| **v0.2.0** | 検索機能の強化 | カテゴリフィルタ |
+| **v0.3.0** | 検索範囲の拡張 | 特定スレッド内検索・コメント検索 |
+| **v0.4.0** | 高度なフィルタリング | 投稿者・日付・ソート |
+| **v0.5.0** | コメント返信機能 | コメントへのネスト返信 |
 
 ---
 
