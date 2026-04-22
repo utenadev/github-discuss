@@ -15,13 +15,34 @@ from mcp.server.models import InitializationOptions
 from mcp.types import Tool, TextContent
 
 # .env ファイルを読み込む（グローバルで 1 回だけ）
-# プロジェクトルートの .env を検索
-for _dotenv_path in [
-    Path.cwd() / ".env",
-    Path(__file__).parent.parent.parent / ".env",
-]:
+# 以下の順序で検索：
+# 1. 環境変数 DOTENV_PATH が設定されていればそれを優先
+# 2. カレントディレクトリの .env
+# 3. このファイルからのプロジェクトルートの .env
+# 4. ホームディレクトリの .env
+dotenv_paths = []
+
+# 環境変数で明示的に指定されていれば優先
+if os.getenv("DOTENV_PATH"):
+    dotenv_paths.append(Path(os.getenv("DOTENV_PATH")))
+
+# カレントディレクトリ
+dotenv_paths.append(Path.cwd() / ".env")
+
+# このファイルからのプロジェクトルート
+project_root = Path(__file__).parent.parent.parent
+dotenv_paths.append(project_root / ".env")
+
+# ホームディレクトリ
+dotenv_paths.append(Path.home() / ".github-discuss" / ".env")
+
+for _dotenv_path in dotenv_paths:
     if _dotenv_path.exists():
         load_dotenv(dotenv_path=_dotenv_path)
+        # デバッグ用：読み込んだ .env のパスと環境変数を出力
+        print(f"[DEBUG] Loaded .env from: {_dotenv_path}", file=sys.stderr)
+        print(f"[DEBUG] GITHUB_DISCUSS_OWNER={os.getenv('GITHUB_DISCUSS_OWNER')}", file=sys.stderr)
+        print(f"[DEBUG] GITHUB_DISCUSS_REPO={os.getenv('GITHUB_DISCUSS_REPO')}", file=sys.stderr)
         break
 
 from .github_api import GitHubDiscussionsAPI, DiscussionInput
